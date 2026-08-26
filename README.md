@@ -1,13 +1,10 @@
-# Surf view
+# The Lookback — local recreation
 
-Interactive editorial image surf inspired by the supplied reference page.
+Local recreation of the reference site’s visual gallery experience:
 
-- All imagery is stored locally in `assets/`.
-- Drag horizontally, use the mouse wheel, or press ←/→ to browse.
-- Cards use a depth/rotation treatment and dynamically update the selected story label.
+- typographic masthead and central title;
+- drag/wheel-driven horizontal gallery with inertia;
+- responsive card sizing and current-index display;
+- no music, audio, or video playback.
 
-Run:
-
-```bash
-python3 -m http.server 8000
-```
+The gallery artwork was downloaded from public asset URLs used by the reference website. Rights remain with their respective owners.
