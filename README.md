@@ -8,3 +8,5 @@ Local recreation of the reference site’s visual gallery experience:
 - no music, audio, or video playback.
 
 The gallery artwork was downloaded from public asset URLs used by the reference website. Rights remain with their respective owners.
+
+<!-- upload test 11:41:34 -->
