@@ -48,6 +48,19 @@ function updateIndex() {
   currentIndex.textContent = String(best + 1).padStart(2, "0");
 }
 
+function openArchive(slide) {
+  const index = slides.indexOf(slide);
+  if (index < 0) return;
+  const max = limit();
+  sessionStorage.setItem(returnStateKey, JSON.stringify({
+    route: location.pathname,
+    type: "timeline",
+    progress: max ? -x / max : 0
+  }));
+  sessionStorage.setItem("tlb-previous-route", location.pathname);
+  location.href = `../archive/index.html?item=${index + 1}`;
+}
+
 function frame() {
   if (!dragging && !reduceMotion.matches) {
     targetX = clamp(targetX + velocity);
@@ -88,17 +101,7 @@ function release(event) {
   viewport.classList.remove("is-dragging");
   if (viewport.hasPointerCapture(event.pointerId)) viewport.releasePointerCapture(event.pointerId);
   if (pressedSlide && moved < 10) {
-    const index = slides.indexOf(pressedSlide);
-    if (index >= 0) {
-      const max = limit();
-      sessionStorage.setItem(returnStateKey, JSON.stringify({
-        route: location.pathname,
-        type: "timeline",
-        progress: max ? -x / max : 0
-      }));
-      sessionStorage.setItem("tlb-previous-route", location.pathname);
-      location.href = `../archive/index.html?item=${index + 1}`;
-    }
+    openArchive(pressedSlide);
   }
   pressedSlide = null;
 }
@@ -115,4 +118,3 @@ if (restoreRequested) {
   addEventListener("load", () => requestAnimationFrame(restoreView), { once: true });
 }
 raf = requestAnimationFrame(frame);
-addEventListener("beforeunload", () => cancelAnimationFrame(raf));

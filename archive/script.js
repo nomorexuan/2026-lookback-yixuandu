@@ -11,8 +11,10 @@ const labels = [
 const label = labels[item - 1];
 
 document.title = `The Lookback — Archive ${number}`;
+document.querySelector(".archive-nav").style.viewTransitionName = "masthead";
 document.querySelector("#archive-image").src = `../assets/slide-${number}.${extension}`;
 document.querySelector("#archive-image").alt = `Archive item ${number}`;
+document.querySelector("#archive-image").style.viewTransitionName = `card-${item}`;
 ["#rail-number", "#archive-number", "#caption-number"].forEach((selector) => {
   document.querySelector(selector).textContent = number;
 });

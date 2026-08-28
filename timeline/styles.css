@@ -1,4 +1,5 @@
 :root { --paper:#f9f9f9; --ink:#111; --line:#dedede; }
+@view-transition { navigation: auto; }
 * { box-sizing:border-box; }
 html,body { width:100%; min-height:100%; margin:0; overflow:hidden; background:var(--paper); }
 body { color:var(--ink); font-family:Arial, Helvetica, sans-serif; }
@@ -15,7 +16,7 @@ button,a { color:inherit; }
 .gallery__viewport { width:100%; padding:0 0 clamp(92px,12vh,145px); overflow:hidden; pointer-events:auto; cursor:grab; touch-action:pan-y; user-select:none; }
 .gallery__viewport.is-dragging { cursor:grabbing; }
 .gallery__track { display:flex; width:max-content; align-items:flex-end; gap:clamp(12px,1.5vw,22px); padding:0 max(20px,10vw); will-change:transform; }
-.slide { position:relative; flex:0 0 auto; width:clamp(190px,20vw,305px); }
+.slide { position:relative; flex:0 0 auto; width:clamp(190px,20vw,305px); cursor:pointer; }
 .slide--landscape { width:clamp(225px,25vw,385px); }.slide--tall { width:clamp(145px,15vw,230px); }.slide--square { width:clamp(180px,18vw,275px); }
 .slide img { display:block; width:100%; height:clamp(260px,36vh,465px); object-fit:cover; background:#ddd; pointer-events:none; }
 .slide--landscape img { height:clamp(180px,27vh,325px); }.slide--tall img { height:clamp(285px,41vh,510px); }.slide--square img { height:clamp(220px,31vh,365px); }
@@ -30,3 +31,13 @@ button,a { color:inherit; }
   .lookback { min-height:520px; }.masthead { padding:14px; font-size:9px; }.betteroff { right:14px; font-size:22px; }.masthead__links { left:14px; gap:10px; }.masthead__top { display:none; }.title { width:100%; top:40%; font-size:16.7vw; }.title__bos { margin-left:8%; }.gallery__viewport { padding-bottom:72px; }.gallery__track { gap:10px; padding:0 12px; }.slide { width:60vw; }.slide--landscape { width:72vw; }.slide--tall { width:44vw; }.slide--square { width:55vw; }.slide img { height:46vh; }.slide--landscape img { height:33vh; }.slide--tall img { height:52vh; }.slide--square img { height:38vh; }.gallery__hint { left:14px; bottom:18px; }.gallery__index { right:14px; bottom:18px; }.slide span,.slide small { display:none; }
 }
 @media (prefers-reduced-motion:reduce) { .loading-line { animation:none; transform:scaleX(1); }.year-digit { animation:none; } }
+/* ===== 跨文档页面过渡：timeline 侧简单淡入淡出（surf 的图片串负责飞行）===== */
+.masthead { view-transition-name:masthead; }
+@keyframes tlb-fade-out { to { opacity:0; } }
+@keyframes tlb-fade-in { from { opacity:0; } }
+::view-transition-old(root) { animation:tlb-fade-out .3s ease both; }
+::view-transition-new(root) { animation:tlb-fade-in .4s ease both; }
+::view-transition-group(masthead) { z-index:10; }
+@media (prefers-reduced-motion:reduce) {
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*) { animation-duration:.01ms !important; }
+}

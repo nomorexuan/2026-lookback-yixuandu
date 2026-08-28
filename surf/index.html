@@ -6,6 +6,16 @@
     <meta name="theme-color" content="#f9f9f9" />
     <title>The Lookback — Surf</title>
     <link rel="stylesheet" href="./styles.css" />
+    <script>
+      // 首次直接打开本页时给 <html> 加 fresh-load 类，触发图片串入场动画；
+      // 若是从其他页面经跨文档 View Transition 跳转过来（activationStart > 0），则不重复播放
+      (function () {
+        var nav = performance.getEntriesByType("navigation")[0];
+        if (!nav || !nav.activationStart) {
+          document.documentElement.classList.add("fresh-load");
+        }
+      })();
+    </script>
   </head>
   <body>
     <main class="surf-page">
@@ -19,9 +29,9 @@
       </header>
       <span class="surf-nav__tip">SCROLL / DRAG</span>
       <div class="surf-logo" aria-hidden="true">
-        <strong>BetterOff<sup>®</sup></strong>
-        <span>THE LOOKBACK</span>
-        <i>(BOS) TLB /2026</i>
+        <strong>年度回顾</strong>
+        <span>the lookback</span>
+        <i>2025-2026</i>
       </div>
       <div class="surf-stage" id="surf-stage" aria-label="Interactive surf gallery">
         <div class="surf-track" id="surf-track">

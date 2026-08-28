@@ -38,6 +38,19 @@ function wrap(value, min, max) {
   return ((((value - min) % range) + range) % range) + min;
 }
 
+function openArchive(card) {
+  const index = cards.indexOf(card);
+  if (index < 0) return;
+  sessionStorage.setItem(returnStateKey, JSON.stringify({
+    route: location.pathname,
+    type: "surf",
+    position,
+    target
+  }));
+  sessionStorage.setItem("tlb-previous-route", location.pathname);
+  location.href = `../archive/index.html?item=${index + 1}`;
+}
+
 function draw() {
   const width = innerWidth;
   const spacing = width / (innerWidth < 650 ? 6.5 : 10.5);
@@ -59,6 +72,7 @@ function draw() {
     const y = innerHeight * 0.42 * centered + Math.sin(performance.now() / 1500 + centered * Math.PI * 2) * (innerHeight * 0.025);
     const rotation = -26 - 34 * progress;
     card.style.transform = `translate3d(${x}px, ${y}px, 0) translateY(-100%) rotateY(${rotation}deg)`;
+    card.style.zIndex = String(Math.round(trackWidth - x));
     const distance = Math.abs(x + card.offsetWidth / 2 - width / 2);
     if (distance < closest) { closest = distance; active = index; }
   });
@@ -98,17 +112,7 @@ function release(event) {
   stage.classList.remove("is-dragging");
   if (stage.hasPointerCapture(event.pointerId)) stage.releasePointerCapture(event.pointerId);
   if (pressedCard && moved < 10) {
-    const index = cards.indexOf(pressedCard);
-    if (index >= 0) {
-      sessionStorage.setItem(returnStateKey, JSON.stringify({
-        route: location.pathname,
-        type: "surf",
-        position,
-        target
-      }));
-      sessionStorage.setItem("tlb-previous-route", location.pathname);
-      location.href = `../archive/index.html?item=${index + 1}`;
-    }
+    openArchive(pressedCard);
   }
   pressedCard = null;
 }
@@ -122,4 +126,3 @@ if (restoreRequested) {
   addEventListener("load", () => requestAnimationFrame(restoreView), { once: true });
 }
 raf = requestAnimationFrame(draw);
-addEventListener("beforeunload", () => cancelAnimationFrame(raf));
