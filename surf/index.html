@@ -1,70 +1,62 @@
 <!doctype html>
-<html lang="zh-CN" data-base="../">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>SURF · THE LOOKBACK 2026</title>
-    <meta name="description" content="SURF — 沉浸式翻阅杜宜暄 2026 年度回顾的 18 个项目。" />
-    <meta name="theme-color" content="#EDE9E2" />
-    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
-    <link rel="canonical" href="https://nomorexuan.github.io/2026-lookback-yixuandu/surf/" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="SURF · THE LOOKBACK 2026" />
-    <meta property="og:description" content="沉浸式翻阅 2026 年度回顾的 18 个项目。" />
-    <meta property="og:image" content="https://nomorexuan.github.io/2026-lookback-yixuandu/assets/og/surf.jpg" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preload" href="../assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="../styles/base.css" />
-    <link rel="stylesheet" href="../styles/surf.css" />
-    <script src="../data/site.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f9f9f9" />
+    <title>The Lookback — Surf</title>
+    <link rel="stylesheet" href="./styles.css" />
     <script>
-      /* 有 JS 才启用入场动画；站内跳转回来时不重复播放 */
-      document.documentElement.classList.add("js");
+      // 首次直接打开本页时给 <html> 加 fresh-load 类，触发图片串入场动画；
+      // 若是从其他页面经跨文档 View Transition 跳转过来（activationStart > 0），则不重复播放
       (function () {
         var nav = performance.getEntriesByType("navigation")[0];
-        if (!nav || !nav.activationStart) document.documentElement.classList.add("fresh-load");
+        if (!nav || !nav.activationStart) {
+          document.documentElement.classList.add("fresh-load");
+        }
       })();
     </script>
   </head>
   <body>
-    <a class="skip-link" href="#surf-title">跳到当前项目</a>
-
-    <div class="page page--surf">
-      <header class="masthead" data-masthead>
-        <a class="masthead__brand" href="../index.html">The Lookback</a>
-        <nav class="masthead__nav" aria-label="主导航">
-          <a href="../index.html">INDEX</a>
-          <a href="./index.html" aria-current="page">SURF</a>
+    <main class="surf-page">
+      <header class="masthead masthead--surf">
+        <nav class="masthead__links" aria-label="Primary navigation">
           <a href="../timeline/index.html">TIMELINE</a>
+          <a class="is-active" href="./index.html" aria-current="page">SURF</a>
         </nav>
-        <a class="masthead__mark" href="../index.html">BetterOff<sup>®</sup></a>
+        <p class="masthead__top">THE LOOKBACK</p>
+        <a class="betteroff" href="./index.html" aria-label="BetterOff">B<span>e</span><span>t</span><span>t</span><span>e</span><span>r</span>Off<sup>®</sup></a>
       </header>
-
-      <main class="surf">
-        <p class="surf__ghost" aria-hidden="true" data-bind="site.titleZh">年度回顾</p>
-
-        <ol class="surf__rail" id="surf-rail" aria-hidden="true"></ol>
-
-        <div class="surf__stage" id="surf-stage" role="group" aria-label="项目卡片流，横向滚动或拖拽翻阅">
-          <div class="surf__track" id="surf-track"></div>
+      <span class="surf-nav__tip">SCROLL / DRAG</span>
+      <div class="surf-logo" aria-hidden="true">
+        <strong>年度回顾</strong>
+        <span>the lookback</span>
+        <i>2025-2026</i>
+      </div>
+      <div class="surf-stage" id="surf-stage" aria-label="Interactive surf gallery">
+        <div class="surf-track" id="surf-track">
+          <article class="surf-card"><img src="../assets/slide-01.jpg" alt="Gallery artwork 1" /></article>
+          <article class="surf-card"><img src="../assets/slide-02.webp" alt="Gallery artwork 2" /></article>
+          <article class="surf-card"><img src="../assets/slide-03.jpg" alt="Gallery artwork 3" /></article>
+          <article class="surf-card"><img src="../assets/slide-04.jpg" alt="Gallery artwork 4" /></article>
+          <article class="surf-card"><img src="../assets/slide-05.jpg" alt="Gallery artwork 5" /></article>
+          <article class="surf-card"><img src="../assets/slide-06.jpg" alt="Gallery artwork 6" /></article>
+          <article class="surf-card"><img src="../assets/slide-07.jpg" alt="Gallery artwork 7" /></article>
+          <article class="surf-card"><img src="../assets/slide-08.jpg" alt="Gallery artwork 8" /></article>
+          <article class="surf-card"><img src="../assets/slide-09.jpg" alt="Gallery artwork 9" /></article>
+          <article class="surf-card"><img src="../assets/slide-10.jpg" alt="Gallery artwork 10" /></article>
+          <article class="surf-card"><img src="../assets/slide-11.jpg" alt="Gallery artwork 11" /></article>
+          <article class="surf-card"><img src="../assets/slide-12.jpg" alt="Gallery artwork 12" /></article>
+          <article class="surf-card"><img src="../assets/slide-13.jpg" alt="Gallery artwork 13" /></article>
+          <article class="surf-card"><img src="../assets/slide-14.jpg" alt="Gallery artwork 14" /></article>
+          <article class="surf-card"><img src="../assets/slide-15.jpg" alt="Gallery artwork 15" /></article>
+          <article class="surf-card"><img src="../assets/slide-16.jpg" alt="Gallery artwork 16" /></article>
+          <article class="surf-card"><img src="../assets/slide-17.jpg" alt="Gallery artwork 17" /></article>
+          <article class="surf-card"><img src="../assets/slide-18.jpg" alt="Gallery artwork 18" /></article>
         </div>
-
-        <div class="surf__badge" id="surf-badge" aria-hidden="true"></div>
-
-        <div class="surf__bar">
-          <p class="surf__left">
-            <span class="surf__hint mono">SCROLL / DRAG</span>
-            <span class="surf__phase mono" id="surf-phase"></span>
-          </p>
-          <p class="surf__now">
-            <span class="surf__count mono" id="surf-count">01 / 18</span>
-            <span class="surf__title" id="surf-title"></span>
-          </p>
-        </div>
-      </main>
-    </div>
-
-    <script src="../scripts/base.js"></script>
-    <script src="../scripts/surf.js"></script>
+      </div>
+      <p class="surf-label" id="surf-label">01 / INSPIRE (MARCH)</p>
+    </main>
+    <script src="./script.js"></script>
   </body>
 </html>

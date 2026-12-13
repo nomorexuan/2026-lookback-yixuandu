@@ -1,0 +1,128 @@
+const stage = document.querySelector("#surf-stage");
+const cards = [...document.querySelectorAll(".surf-card")];
+const label = document.querySelector("#surf-label");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const returnStateKey = "tlb-return-view";
+const restoreRequested = new URLSearchParams(location.search).has("restore");
+const labels = [
+  "INSPIRE (MARCH)", "INSPIRE (MARCH)", "INSPIRE (MARCH)", "INSPIRE (MARCH)",
+  "INSPIRE (MARCH)", "INSPIRE (MARCH)", "INSPIRE (FEBRUARY)", "INSPIRE (FEBRUARY)",
+  "INSPIRE (FEBRUARY)", "INSPIRE (FEBRUARY)", "INSPIRE (FEBRUARY)", "INSPIRE (JANUARY)",
+  "INSPIRE (JANUARY)", "INSPIRE (JANUARY)", "SHOWCASE (JANUARY)", "SHOWCASE (JANUARY)",
+  "INSPIRE (DECEMBER)", "INSPIRE (DECEMBER)"
+];
+
+let position = 0;
+let target = 0;
+let velocity = 0;
+let drag = false;
+let downX = 0;
+let lastX = 0;
+let lastTime = 0;
+let raf;
+let pressedCard = null;
+
+function restoreView() {
+  if (!restoreRequested) return;
+  const saved = JSON.parse(sessionStorage.getItem(returnStateKey) || "null");
+  if (saved?.route === location.pathname && saved?.type === "surf") {
+    position = Number(saved.position) || 0;
+    target = Number(saved.target) || position;
+    sessionStorage.removeItem(returnStateKey);
+  }
+  history.replaceState(null, "", `${location.pathname}${location.hash}`);
+}
+
+function wrap(value, min, max) {
+  const range = max - min;
+  return ((((value - min) % range) + range) % range) + min;
+}
+
+function openArchive(card) {
+  const index = cards.indexOf(card);
+  if (index < 0) return;
+  sessionStorage.setItem(returnStateKey, JSON.stringify({
+    route: location.pathname,
+    type: "surf",
+    position,
+    target
+  }));
+  sessionStorage.setItem("tlb-previous-route", location.pathname);
+  location.href = `../archive/index.html?item=${index + 1}`;
+}
+
+function draw() {
+  const width = innerWidth;
+  const spacing = width / (innerWidth < 650 ? 6.5 : 10.5);
+  const trackWidth = spacing * cards.length;
+  position += (target - position) * (reduceMotion.matches ? 1 : 0.1);
+  if (!drag && !reduceMotion.matches) {
+    target += velocity;
+    velocity *= 0.92;
+    if (Math.abs(velocity) < 0.01) velocity = 0;
+  }
+
+  let active = 0;
+  let closest = Infinity;
+  cards.forEach((card, index) => {
+    const raw = index * spacing - position;
+    const x = wrap(raw, -spacing * 1.5, trackWidth - spacing * 1.5);
+    const progress = Math.min(Math.max(1 - (x + spacing) / (width + spacing), 0), 1);
+    const centered = progress - 0.5;
+    const y = innerHeight * 0.42 * centered + Math.sin(performance.now() / 1500 + centered * Math.PI * 2) * (innerHeight * 0.025);
+    const rotation = -26 - 34 * progress;
+    card.style.transform = `translate3d(${x}px, ${y}px, 0) translateY(-100%) rotateY(${rotation}deg)`;
+    card.style.zIndex = String(Math.round(trackWidth - x));
+    const distance = Math.abs(x + card.offsetWidth / 2 - width / 2);
+    if (distance < closest) { closest = distance; active = index; }
+  });
+  label.textContent = `${String(active + 1).padStart(2, "0")} / ${labels[active]}`;
+  raf = requestAnimationFrame(draw);
+}
+
+stage.addEventListener("wheel", (event) => {
+  event.preventDefault();
+  target += (Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY) * 1.15;
+}, { passive: false });
+
+stage.addEventListener("pointerdown", (event) => {
+  drag = true;
+  velocity = 0;
+  downX = event.clientX;
+  lastX = event.clientX;
+  lastTime = performance.now();
+  pressedCard = event.target.closest(".surf-card");
+  stage.classList.add("is-dragging");
+  stage.setPointerCapture(event.pointerId);
+});
+
+stage.addEventListener("pointermove", (event) => {
+  if (!drag) return;
+  const now = performance.now();
+  target -= (event.clientX - lastX) * 2.6;
+  velocity = -(event.clientX - lastX) / Math.max(now - lastTime, 1) * 38;
+  lastX = event.clientX;
+  lastTime = now;
+});
+
+function release(event) {
+  if (!drag) return;
+  const moved = Math.abs(event.clientX - downX);
+  drag = false;
+  stage.classList.remove("is-dragging");
+  if (stage.hasPointerCapture(event.pointerId)) stage.releasePointerCapture(event.pointerId);
+  if (pressedCard && moved < 10) {
+    openArchive(pressedCard);
+  }
+  pressedCard = null;
+}
+stage.addEventListener("pointerup", release);
+stage.addEventListener("pointercancel", release);
+addEventListener("keydown", (event) => {
+  if (event.key === "ArrowRight") target += innerWidth * .55;
+  if (event.key === "ArrowLeft") target -= innerWidth * .55;
+});
+if (restoreRequested) {
+  addEventListener("load", () => requestAnimationFrame(restoreView), { once: true });
+}
+raf = requestAnimationFrame(draw);

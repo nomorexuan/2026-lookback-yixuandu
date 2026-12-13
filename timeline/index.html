@@ -1,70 +1,58 @@
 <!doctype html>
-<html lang="zh-CN" data-base="../">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>TIMELINE · THE LOOKBACK 2026</title>
-    <meta name="description" content="按时间轴浏览杜宜暄 2026 年度回顾的 18 个项目。" />
-    <meta name="theme-color" content="#EDE9E2" />
-    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
-    <link rel="canonical" href="https://nomorexuan.github.io/2026-lookback-yixuandu/timeline/" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="TIMELINE · THE LOOKBACK 2026" />
-    <meta property="og:description" content="按时间轴浏览 2026 年度回顾的 18 个项目。" />
-    <meta property="og:image" content="https://nomorexuan.github.io/2026-lookback-yixuandu/assets/og/timeline.jpg" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preload" href="../assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="../styles/base.css" />
-    <link rel="stylesheet" href="../styles/timeline.css" />
-    <script src="../data/site.js"></script>
-    <script>
-      /* 有 JS 才启用入场动画；站内跳转回来时不重复播放 */
-      document.documentElement.classList.add("js");
-      (function () {
-        var nav = performance.getEntriesByType("navigation")[0];
-        if (!nav || !nav.activationStart) document.documentElement.classList.add("fresh-load");
-      })();
-    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f9f9f9" />
+    <title>The Lookback</title>
+    <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <a class="skip-link" href="#tl-now">跳到当前项目</a>
-
-    <div class="page page--tl">
-      <header class="masthead" data-masthead>
-        <a class="masthead__brand" href="../index.html">The Lookback</a>
-        <nav class="masthead__nav" aria-label="主导航">
-          <a href="../index.html">INDEX</a>
+    <main class="lookback">
+      <header class="masthead">
+        <nav class="masthead__links" aria-label="Primary navigation">
+          <a class="is-active" href="./index.html">TIMELINE</a>
           <a href="../surf/index.html">SURF</a>
-          <a href="./index.html" aria-current="page">TIMELINE</a>
         </nav>
-        <a class="masthead__mark" href="../index.html">BetterOff<sup>®</sup></a>
+        <p class="masthead__top">THE LOOKBACK</p>
+        <a class="betteroff" href="../surf/index.html" aria-label="BetterOff">B<span>e</span><span>t</span><span>t</span><span>e</span><span>r</span>Off<sup>®</sup></a>
       </header>
 
-      <main class="tl">
-        <header class="tl__head">
-          <h1 class="tl__title">按时间看 <em>TIMELINE</em></h1>
-          <p class="tl__hint mono" id="tl-hint">SCROLL / DRAG</p>
-        </header>
+      <section class="title" aria-label="The Lookback BetterOff 2026">
+        <p class="title__bos">(BO<sup>®</sup>S)</p>
+        <p class="title__name">THE LOOKBACK</p>
+        <p class="title__bos title__bottom">(BO<sup>®</sup>S) /202<span class="year-digit">6</span></p>
+      </section>
 
-        <p class="tl__ghost" aria-hidden="true">2025—2026</p>
-
-        <div class="tl__scroller" id="tl-scroller">
-          <div class="tl__track" id="tl-track">
-            <div class="tl__axis" id="tl-axis" aria-hidden="true"></div>
+      <section class="gallery" aria-label="The Lookback gallery">
+        <div class="gallery__hint">DRAG TO EXPLORE <span>→</span></div>
+        <div class="gallery__viewport" id="gallery-viewport">
+          <div class="gallery__track" id="gallery-track">
+            <article class="slide slide--portrait"><span>1</span><img src="../assets/slide-01.jpg" alt="Gallery artwork 1" /><small>Inspire (March)</small></article>
+            <article class="slide slide--portrait"><span>2</span><img src="../assets/slide-02.webp" alt="Gallery artwork 2" /><small>Inspire (March)</small></article>
+            <article class="slide slide--landscape"><span>3</span><img src="../assets/slide-03.jpg" alt="Gallery artwork 3" /><small>Inspire (March)</small></article>
+            <article class="slide slide--portrait"><span>4</span><img src="../assets/slide-04.jpg" alt="Gallery artwork 4" /><small>Inspire (March)</small></article>
+            <article class="slide slide--landscape"><span>5</span><img src="../assets/slide-05.jpg" alt="Gallery artwork 5" /><small>Inspire (March)</small></article>
+            <article class="slide slide--tall"><span>6</span><img src="../assets/slide-06.jpg" alt="Gallery artwork 6" /><small>Inspire (March)</small></article>
+            <article class="slide slide--square"><span>7</span><img src="../assets/slide-07.jpg" alt="Gallery artwork 7" /><small>Inspire (February)</small></article>
+            <article class="slide slide--portrait"><span>8</span><img src="../assets/slide-08.jpg" alt="Gallery artwork 8" /><small>Inspire (February)</small></article>
+            <article class="slide slide--landscape"><span>9</span><img src="../assets/slide-09.jpg" alt="Gallery artwork 9" /><small>Inspire (February)</small></article>
+            <article class="slide slide--portrait"><span>10</span><img src="../assets/slide-10.jpg" alt="Gallery artwork 10" /><small>Inspire (February)</small></article>
+            <article class="slide slide--tall"><span>11</span><img src="../assets/slide-11.jpg" alt="Gallery artwork 11" /><small>Inspire (February)</small></article>
+            <article class="slide slide--portrait"><span>12</span><img src="../assets/slide-12.jpg" alt="Gallery artwork 12" /><small>Inspire (January)</small></article>
+            <article class="slide slide--landscape"><span>13</span><img src="../assets/slide-13.jpg" alt="Gallery artwork 13" /><small>Inspire (January)</small></article>
+            <article class="slide slide--tall"><span>14</span><img src="../assets/slide-14.jpg" alt="Gallery artwork 14" /><small>Inspire (January)</small></article>
+            <article class="slide slide--square"><span>15</span><img src="../assets/slide-15.jpg" alt="Gallery artwork 15" /><small>Showcase (January)</small></article>
+            <article class="slide slide--tall"><span>16</span><img src="../assets/slide-16.jpg" alt="Gallery artwork 16" /><small>Showcase (January)</small></article>
+            <article class="slide slide--portrait"><span>17</span><img src="../assets/slide-17.jpg" alt="Gallery artwork 17" /><small>Inspire (December)</small></article>
+            <article class="slide slide--portrait"><span>18</span><img src="../assets/slide-18.jpg" alt="Gallery artwork 18" /><small>Inspire (December)</small></article>
           </div>
         </div>
+        <div class="gallery__index"><span id="current-index">01</span><i></i><span>18</span></div>
+      </section>
 
-        <div class="tl__bar">
-          <p class="tl__now" id="tl-now">
-            <span class="tl__count mono" id="tl-count">01 / 18</span>
-            <span class="tl__name" id="tl-name"></span>
-          </p>
-          <p class="tl__phase mono" id="tl-phase"></p>
-        </div>
-      </main>
-    </div>
-
-    <script src="../scripts/base.js"></script>
-    <script src="../scripts/timeline.js"></script>
+      <div class="loading-line" aria-hidden="true"></div>
+    </main>
+    <script src="./script.js"></script>
   </body>
 </html>
