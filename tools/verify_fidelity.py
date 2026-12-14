@@ -161,9 +161,35 @@ def compare(name, a, b):
     return diffs
 
 
+def compare_assets(urls):
+    """图片字节级比对。
+
+    有些素材是动画 WebP，两次截图会落在不同帧上，光看截图会误判。
+    这里直接拉两边的文件比 md5 —— 文件一样，动画相位不同也不会被误报成回归。
+    """
+    import hashlib, urllib.request
+
+    diffs = []
+    for url in sorted(urls):
+        if not url.startswith("http"):
+            continue
+        def fetch(target):
+            try:
+                with urllib.request.urlopen(target, timeout=20) as r:
+                    return hashlib.md5(r.read()).hexdigest()
+            except Exception as e:
+                return "ERR:%s" % e
+        ha = fetch(BASE + url)
+        hb = fetch(CUR + url)
+        if ha != hb:
+            diffs.append("图片字节不同：%s 基线 %s / 当前 %s" % (url, ha[:12], hb[:12]))
+    return diffs
+
+
 def main():
     report = []
     total = 0
+    all_assets = set()
     with sync_playwright() as p:
         browser = p.chromium.launch(args=["--force-color-profile=srgb"])
         for name, path, w, h in PAGES:
@@ -197,6 +223,11 @@ def main():
             snap_b2 = pg_b.evaluate(SNAPSHOT)
             diffs2 = compare(name + " (滚轮后)", snap_a2, snap_b2)
             diffs += diffs2
+
+            # 图片字节比对
+            for pg in (pg_a, pg_b):
+                for u in pg.evaluate("() => [...document.images].map(i => i.src)"):
+                    all_assets.add(u)
             total += len(diffs)
             print(("OK  " if not diffs else "!!  ") + "%-12s %s" % (name, path))
             for d in diffs[:12]:
@@ -205,6 +236,15 @@ def main():
                 print("       ... 共 %d 处差异" % len(diffs))
             ctx_a.close(); ctx_b.close()
         browser.close()
+    asset_diffs = compare_assets(all_assets)
+    print()
+    if asset_diffs:
+        print("图片字节比对：")
+        for d in asset_diffs:
+            print("      ", d)
+    else:
+        print("图片字节比对：%d 个文件全部一致（含动画 WebP）" % len(all_assets))
+    total += len(asset_diffs)
     print()
     print("总差异数：", total)
     sys.exit(1 if total else 0)
