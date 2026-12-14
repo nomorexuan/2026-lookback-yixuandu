@@ -8,6 +8,14 @@
    它会把下面的内容同步到 timeline 页的卡片列表（HTML 里的 SLIDES 区块）。
    surf 页和 archive 页是运行时直接读这个文件的，不用构建。
 
+   ---------------------------------------------------------------------------
+   phases —— 阶段色（按月份分段）
+   ---------------------------------------------------------------------------
+   颜色即信息：同一个项目在 timeline / surf / archive 三页都是同一个颜色。
+   month + year 要和 items 里的 month / year 对上，对不上的项目就是没有颜色。
+   改颜色只改这里，不用动 CSS 和各页脚本。
+   ---------------------------------------------------------------------------
+
    字段说明：
      id       编号，显示在列表和详情页，写 "01"、"02" …
      src      图片路径，相对站点根目录，比如 assets/slide-01.jpg
@@ -32,6 +40,14 @@ window.LOOKBACK = {
     intro: "18 个项目，一整年。",
     footer: "© 2026 Yixuan Du — Rights reserved."
   },
+
+  /* 阶段色。月份分段，颜色取自重设计版（dec25 / jan26 / feb26 / mar26）。 */
+  phases: [
+    { id: "2025-12", month: "December", year: "2025", label: "DECEMBER 2025", color: "#D7442E" },
+    { id: "2026-01", month: "January",  year: "2026", label: "JANUARY 2026",  color: "#2B4C7E" },
+    { id: "2026-02", month: "February", year: "2026", label: "FEBRUARY 2026", color: "#C08A1E" },
+    { id: "2026-03", month: "March",    year: "2026", label: "MARCH 2026",    color: "#2F6B57" }
+  ],
 
   items: [
     {

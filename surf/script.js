@@ -4,11 +4,41 @@ const label = document.querySelector("#surf-label");
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const returnStateKey = "tlb-return-view";
 const restoreRequested = new URLSearchParams(location.search).has("restore");
+/* 阶段色：颜色在 data/site.js 的 phases 里，按 month + year 对上。
+   同一个项目在 timeline / surf / archive 三页用的是同一个颜色。 */
+const phases = (window.LOOKBACK && window.LOOKBACK.phases) || [];
+function phaseOf(entry) {
+  return phases.find(function (p) {
+    return p.month === entry.month && p.year === entry.year;
+  }) || null;
+}
+
 /* 标签统一来自 data/site.js —— 改内容只改那一个文件 */
 const entries = (window.LOOKBACK && window.LOOKBACK.items) || [];
 const labels = entries.map(function (entry) {
-  return (entry.phase + " (" + entry.month + ")").toUpperCase();
+  const phase = phaseOf(entry);
+  return {
+    phase: String(entry.phase || "").toUpperCase(),
+    month: String(entry.month || "").toUpperCase(),
+    color: (phase && phase.color) || ""
+  };
 });
+
+/* 只有月份那一段带阶段色，序号和阶段名保持墨色 */
+function setLabel(index) {
+  const info = labels[index];
+  if (!info) return;
+  label.textContent = `${String(index + 1).padStart(2, "0")} / ${info.phase} (`;
+  if (info.color) {
+    const span = document.createElement("span");
+    span.style.color = info.color;
+    span.textContent = info.month;
+    label.appendChild(span);
+  } else {
+    label.appendChild(document.createTextNode(info.month));
+  }
+  label.appendChild(document.createTextNode(")"));
+}
 
 let position = 0;
 let target = 0;
@@ -82,7 +112,7 @@ function draw() {
   });
   if (active !== shownActive) {              // 当前项没变就不动 DOM
     shownActive = active;
-    label.textContent = `${String(active + 1).padStart(2, "0")} / ${labels[active]}`;
+    setLabel(active);
   }
   raf = requestAnimationFrame(draw);
 }
