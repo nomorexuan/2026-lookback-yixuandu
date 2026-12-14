@@ -12,11 +12,6 @@
   * 每张图的 naturalWidth / naturalHeight / 是否加载完成
   * 关键文本节点（当前序号 / 标签）
 
-元素按「DOM 路径」对齐，不是按下标：
-  路径形如 body>main.lookback>section.gallery>div>article:nth-of-type(3)>small。
-  这样在中间插入一个新元素（比如给月份小字加一层带颜色的 span），
-  不会让后面所有元素错位，差异会被如实报成「新增元素」而不是一片假警报。
-
 为了让结果可复现，注入脚本把 performance.now() 固定、并把所有 CSS 动画
 暂停在固定时刻 —— 否则跑马灯/呼吸动画会让每次快照的相位不同。
 
@@ -63,24 +58,6 @@ SNAPSHOT = """
                         'textTransform','textDecorationLine','borderTopWidth',
                         'borderBottomWidth','paddingTop','marginTop','transform'];
 
-  // DOM 路径：用来把两版的元素一一对上，插入元素不会造成整体错位
-  const pathOf = (el) => {
-    const parts = [];
-    let node = el;
-    while (node && node.nodeType === 1) {
-      let part = node.tagName.toLowerCase();
-      if (node.id) {
-        part += '#' + node.id;
-      } else if (node.parentElement) {
-        const sibs = [...node.parentElement.children].filter(c => c.tagName === node.tagName);
-        if (sibs.length > 1) part += ':nth-of-type(' + (sibs.indexOf(node) + 1) + ')';
-      }
-      parts.unshift(part);
-      node = node.parentElement;
-    }
-    return parts.join('>');
-  };
-
   const els = [...document.querySelectorAll('body *')];
   const rows = els.map(e => {
     const r = e.getBoundingClientRect();
@@ -88,12 +65,10 @@ SNAPSHOT = """
     const st = {};
     STYLE_PROPS.forEach(p => { st[p] = cs[p]; });
     return {
-      key: pathOf(e),
       tag: e.tagName.toLowerCase(),
       cls: (typeof e.className === 'string' ? e.className : '') || '',
       x: r2(r.left), y: r2(r.top), w: r2(r.width), h: r2(r.height),
-      // 用完整 textContent，这样「文字被拆进子元素」的改动也能被认出来
-      text: (e.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 120),
+      text: e.children.length === 0 ? (e.textContent || '').trim().slice(0, 80) : '',
       src: e.tagName === 'IMG' ? (e.getAttribute('src') || '') : '',
       style: st
     };
@@ -139,45 +114,32 @@ def grab(page, path):
 def compare(name, a, b):
     diffs = []
 
-    # 按 DOM 路径对齐：只有路径对得上的元素才逐项比
-    ma = {e["key"]: e for e in a["els"]}
-    mb = {e["key"]: e for e in b["els"]}
-    order_a = [e["key"] for e in a["els"]]
-    order_b = [e["key"] for e in b["els"]]
-
-    added = [k for k in order_b if k not in ma]
-    removed = [k for k in order_a if k not in mb]
-    if added:
-        diffs.append("当前版新增 %d 个元素：%s%s"
-                     % (len(added), ", ".join(added[:8]), " ..." if len(added) > 8 else ""))
-    if removed:
-        diffs.append("当前版少了 %d 个元素：%s%s"
-                     % (len(removed), ", ".join(removed[:8]), " ..." if len(removed) > 8 else ""))
-
     if a["count"] != b["count"]:
         diffs.append("元素总数不同：基线 %d / 当前 %d" % (a["count"], b["count"]))
+        # 找出第一个结构分叉点
+        for i in range(min(a["count"], b["count"])):
+            if a["els"][i]["tag"] != b["els"][i]["tag"] or a["els"][i]["cls"] != b["els"][i]["cls"]:
+                diffs.append("  第 %d 个元素结构不同：基线 <%s class=%r> / 当前 <%s class=%r>"
+                             % (i, a["els"][i]["tag"], a["els"][i]["cls"], b["els"][i]["tag"], b["els"][i]["cls"]))
+                break
 
     if abs(a["height"] - b["height"]) > TOL:
         diffs.append("页面总高不同：基线 %s / 当前 %s" % (a["height"], b["height"]))
 
-    for key in order_a:
-        if key not in mb:
-            continue
-        ea, eb = ma[key], mb[key]
+    for i in range(min(a["count"], b["count"])):
+        ea, eb = a["els"][i], b["els"][i]
         for dim in ("x", "y", "w", "h"):
             if abs(ea[dim] - eb[dim]) > TOL:
-                diffs.append("元素 <%s class=%r> 的 %s：基线 %s / 当前 %s"
-                             % (ea["tag"], ea["cls"], dim, ea[dim], eb[dim]))
+                diffs.append("元素 #%d <%s class=%r> 的 %s：基线 %s / 当前 %s"
+                             % (i, ea["tag"], ea["cls"], dim, ea[dim], eb[dim]))
         if ea["text"] != eb["text"]:
-            diffs.append("元素 <%s> 文本不同：基线 %r / 当前 %r" % (ea["tag"], ea["text"], eb["text"]))
+            diffs.append("元素 #%d <%s> 文本不同：基线 %r / 当前 %r" % (i, ea["tag"], ea["text"], eb["text"]))
         if ea["src"] != eb["src"]:
-            diffs.append("元素 <%s> 图片路径不同：基线 %r / 当前 %r" % (ea["tag"], ea["src"], eb["src"]))
-        if ea["cls"] != eb["cls"]:
-            diffs.append("元素 <%s> 的 class 不同：基线 %r / 当前 %r" % (ea["tag"], ea["cls"], eb["cls"]))
+            diffs.append("元素 #%d <%s> 图片路径不同：基线 %r / 当前 %r" % (i, ea["tag"], ea["src"], eb["src"]))
         for k, v in ea["style"].items():
             if v != eb["style"].get(k):
-                diffs.append("元素 <%s class=%r> 的样式 %s：基线 %r / 当前 %r"
-                             % (ea["tag"], ea["cls"], k, v, eb["style"].get(k)))
+                diffs.append("元素 #%d <%s class=%r> 的样式 %s：基线 %r / 当前 %r"
+                             % (i, ea["tag"], ea["cls"], k, v, eb["style"].get(k)))
         if len(diffs) > 40:
             diffs.append("... 差异过多，已截断")
             break

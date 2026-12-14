@@ -8,17 +8,14 @@
 同步规则：
   * timeline/index.html 的 BEGIN:SLIDES ... END:SLIDES 区块 -> 18 张卡片
         <article class="slide slide--{ratio}"><span>{序号}</span>
-        <img src="{src}" alt="{alt}" />
-        <small>{phase} (<span class="phase-month" style="color:{阶段色}">{month}</span>)</small>
-        </article>
-        月份的阶段色从 data/site.js 的 phases 里查（month + year 对上才有颜色）。
+        <img src="{src}" alt="{alt}" /><small>{phase} ({month})</small></article>
   * surf/index.html 的 BEGIN:CARDS ... END:CARDS 区块 -> 18 张卡片
         <article class="surf-card"><img src="{src}" alt="{alt}" /></article>
   * ratio 没填时按图片实际像素比例自动判断（portrait / landscape / tall / square）
 
 archive 页是运行时直接读 data/site.js 的，不经过这里。
 """
-import os, re, subprocess, sys, json
+import os, subprocess, sys, json
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data", "site.js")
@@ -76,38 +73,15 @@ def size_attrs(item):
     return ' width="%d" height="%d"' % (int(w), int(h))
 
 
-HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
-
-
-def phase_map(data):
-    """(month, year) -> 阶段色。颜色只认 #RRGGBB，其余一律当成没颜色。"""
-    out = {}
-    for phase in data.get("phases", []) or []:
-        color = str(phase.get("color", "") or "")
-        key = (phase.get("month"), phase.get("year"))
-        if HEX.match(color) and key not in out:
-            out[key] = color
-    return out
-
-
-def month_html(item, phases):
-    """月份小字：能查到阶段色就套一层带颜色的 span。"""
-    month = item.get("month", "")
-    color = phases.get((item.get("month"), item.get("year")))
-    if not color:
-        return month
-    return '<span class="phase-month" style="color:%s">%s</span>' % (color, month)
-
-
-def slide_line(item, phases):
+def slide_line(item):
     return ('<article class="slide slide--%s"><span>%s</span>'
             '<img src="../%s" alt="%s"%s /><small>%s (%s)</small></article>'
             % (ratio_of(item), str(int(item.get("id", "0"))), item.get("src", ""),
                item.get("alt", ""), size_attrs(item),
-               item.get("phase", ""), month_html(item, phases)))
+               item.get("phase", ""), item.get("month", "")))
 
 
-def card_line(item, phases):
+def card_line(item):
     return ('<article class="surf-card"><img src="../%s" alt="%s"%s /></article>'
             % (item.get("src", ""), item.get("alt", ""), size_attrs(item)))
 
@@ -126,7 +100,6 @@ def main():
         sys.exit("data/site.js 里没有 items")
 
     changed = []
-    phases = phase_map(data)
     for rel, name, render, indent in BLOCKS:
         path = os.path.join(ROOT, rel)
         html = open(path, encoding="utf-8").read()
@@ -136,7 +109,7 @@ def main():
 
         start = html.index(b) + len(b)
         end = html.index(e)
-        wanted = "\n".join((" " * indent) + render(item, phases) for item in items)
+        wanted = "\n".join((" " * indent) + render(item) for item in items)
         if html[start:end].strip("\n") == wanted.strip("\n"):
             print("%-22s %s 已是最新（%d 条）" % (rel, name, len(items)))
             continue
