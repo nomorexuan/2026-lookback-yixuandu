@@ -15,7 +15,7 @@
 
 archive 页是运行时直接读 data/site.js 的，不经过这里。
 """
-import os, subprocess, sys, json
+import os, subprocess, sys, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data", "site.js")
@@ -58,6 +58,57 @@ def guess_ratio(w, h):
     return "tall"
 
 
+# ---- data/site.js 的 items 段统一格式：一个字段一行 ----
+# 统一格式是给 apply_upload.py 安全改写用的 —— 字段顺序和缩进固定，
+# 脚本才能按字段逐行替换而不破坏文件其它部分。
+FIELDS = ["id", "slug", "src", "alt", "width", "height", "phase", "month", "year", "ratio",
+          "title", "titleEn", "role", "client", "deliverables", "summary", "body", "outcome",
+          "tags", "link"]
+
+# 新项目的缺省值。width / height 不在这里 —— 没有图就干脆不写这两行，
+# 由 verify_build.py 去报「缺字段」，而不是在这里编一个假尺寸。
+DEFAULTS = {"slug": "", "src": "", "alt": "", "phase": "", "month": "", "year": "",
+            "ratio": "", "title": "", "titleEn": "", "role": "", "client": "",
+            "deliverables": [], "summary": "", "body": [], "outcome": "",
+            "tags": [], "link": ""}
+
+
+def js_value(value):
+    if isinstance(value, list):
+        return "[]" if not value else "[" + ", ".join(js_value(v) for v in value) + "]"
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return str(value)
+    text = str(value).replace("\\", "\\\\").replace('"', '\\"')
+    return '"%s"' % text
+
+
+def write_items(items):
+    """把 items 数组按统一格式写回 data/site.js，保留文件头注释和 site 段。"""
+    text = open(DATA, encoding="utf-8").read()
+    header = text[:text.index("window.LOOKBACK = {")]
+    site_match = re.search(r"  site: \{.*?\n  \},\n", text, re.S)
+    site_block = site_match.group(0) if site_match else ""
+
+    blocks = []
+    for raw in items:
+        merged = dict(DEFAULTS)
+        merged.update({k: v for k, v in raw.items() if k in FIELDS})
+        lines = ["    {"]
+        for field in FIELDS:
+            value = merged.get(field, None)
+            if value is None:
+                continue          # width / height：没图就不写
+            lines.append("      %s: %s," % (field, js_value(value)))
+        lines.append("    },")
+        blocks.append("\n".join(lines))
+
+    out = (header + "window.LOOKBACK = {\n" + site_block + "\n"
+           + "  items: [\n" + "\n".join(blocks) + "\n  ]\n};\n")
+    open(DATA, "w", encoding="utf-8").write(out)
+
+
 def ratio_of(item):
     if item.get("ratio"):
         return item["ratio"]
@@ -91,6 +142,52 @@ BLOCKS = [
     ("surf/index.html", "CARDS", card_line, 10),
 ]
 
+# ---- 项目总数计数器 ----
+# 加 / 减项目之后，页面上的「01 / 18」、meta 里的「18 个项目」、site.intro 里的
+# 「18 个项目」都会过期 —— 这些数字是机械的，交给脚本同步（文案本身一个字不动）。
+COUNT_TARGETS = [
+    ("timeline/index.html", [
+        (r'(<span id="current-index">\d+</span><i></i><span>)\d+(</span>)', r'\g<1>{n}\g<2>'),
+        (r'(<meta (?:name|property)="(?:description|og:description)" content="[^"]*?)\b\d+( 个项目)', r'\g<1>{n}\g<2>'),
+    ]),
+    ("archive/index.html", [
+        (r'(<span id="archive-count">\d+ / )\d+(</span>)', r'\g<1>{n2}\g<2>'),
+    ]),
+    ("surf/index.html", [
+        (r'(<meta (?:name|property)="(?:description|og:description)" content="[^"]*?)\b\d+( 个项目)', r'\g<1>{n}\g<2>'),
+    ]),
+    ("index.html", [
+        (r'(<meta (?:name|property)="(?:description|og:description)" content="[^"]*?)\b\d+( 个项目)', r'\g<1>{n}\g<2>'),
+    ]),
+    ("data/site.js", [
+        (r'(    intro: ")\d+( 个项目)', r'\g<1>{n}\g<2>'),
+    ]),
+]
+
+
+def sync_counts(items, check_only=False):
+    """把项目总数同步到计数器 / meta 描述 / site.intro。
+
+    check_only=True 时只报漂移，不改文件。
+    """
+    n = len(items)
+    n2 = "%02d" % n
+    drift = []
+    for rel, rules in COUNT_TARGETS:
+        path = os.path.join(ROOT, rel)
+        html = open(path, encoding="utf-8").read()
+        new = html
+        for pattern, template in rules:
+            new = re.sub(pattern, template.format(n=n, n2=n2), new)
+        if new == html:
+            continue
+        if check_only:
+            drift.append("%s 里的项目总数与 data/site.js（%d 条）不一致" % (rel, n))
+            continue
+        open(path, "w", encoding="utf-8").write(new)
+        print("已更新 %s 的项目总数（%d）" % (rel, n))
+    return drift
+
 
 def main():
     check_only = "--check" in sys.argv
@@ -121,6 +218,11 @@ def main():
         html = html[:start] + "\n" + wanted + "\n" + html[end:]
         open(path, "w", encoding="utf-8").write(html)
         print("已更新 %s 的 %s 区块（%d 条）" % (rel, name, len(items)))
+
+    if check_only:
+        changed += sync_counts(items, check_only=True)
+    else:
+        sync_counts(items, check_only=False)
 
     if changed:
         sys.exit("\n".join(changed) + "\n—— 跑 python3 tools/build_data.py 同步")
