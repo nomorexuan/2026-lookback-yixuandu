@@ -4,13 +4,11 @@ const label = document.querySelector("#surf-label");
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const returnStateKey = "tlb-return-view";
 const restoreRequested = new URLSearchParams(location.search).has("restore");
-const labels = [
-  "INSPIRE (MARCH)", "INSPIRE (MARCH)", "INSPIRE (MARCH)", "INSPIRE (MARCH)",
-  "INSPIRE (MARCH)", "INSPIRE (MARCH)", "INSPIRE (FEBRUARY)", "INSPIRE (FEBRUARY)",
-  "INSPIRE (FEBRUARY)", "INSPIRE (FEBRUARY)", "INSPIRE (FEBRUARY)", "INSPIRE (JANUARY)",
-  "INSPIRE (JANUARY)", "INSPIRE (JANUARY)", "SHOWCASE (JANUARY)", "SHOWCASE (JANUARY)",
-  "INSPIRE (DECEMBER)", "INSPIRE (DECEMBER)"
-];
+/* 标签统一来自 data/site.js —— 改内容只改那一个文件 */
+const entries = (window.LOOKBACK && window.LOOKBACK.items) || [];
+const labels = entries.map(function (entry) {
+  return (entry.phase + " (" + entry.month + ")").toUpperCase();
+});
 
 let position = 0;
 let target = 0;
@@ -21,6 +19,12 @@ let lastX = 0;
 let lastTime = 0;
 let raf;
 let pressedCard = null;
+let cardWidths = [];        // 每张卡的宽度，缓存起来避免每帧读 offsetWidth
+let shownActive = -1;
+
+function measure() {
+  cardWidths = cards.map((card) => card.offsetWidth);
+}
 
 function restoreView() {
   if (!restoreRequested) return;
@@ -73,10 +77,13 @@ function draw() {
     const rotation = -26 - 34 * progress;
     card.style.transform = `translate3d(${x}px, ${y}px, 0) translateY(-100%) rotateY(${rotation}deg)`;
     card.style.zIndex = String(Math.round(trackWidth - x));
-    const distance = Math.abs(x + card.offsetWidth / 2 - width / 2);
+    const distance = Math.abs(x + cardWidths[index] / 2 - width / 2);
     if (distance < closest) { closest = distance; active = index; }
   });
-  label.textContent = `${String(active + 1).padStart(2, "0")} / ${labels[active]}`;
+  if (active !== shownActive) {              // 当前项没变就不动 DOM
+    shownActive = active;
+    label.textContent = `${String(active + 1).padStart(2, "0")} / ${labels[active]}`;
+  }
   raf = requestAnimationFrame(draw);
 }
 
@@ -122,7 +129,11 @@ addEventListener("keydown", (event) => {
   if (event.key === "ArrowRight") target += innerWidth * .55;
   if (event.key === "ArrowLeft") target -= innerWidth * .55;
 });
+measure();
 if (restoreRequested) {
-  addEventListener("load", () => requestAnimationFrame(restoreView), { once: true });
+  addEventListener("load", () => { measure(); requestAnimationFrame(restoreView); }, { once: true });
+} else {
+  addEventListener("load", measure, { once: true });
 }
+addEventListener("resize", measure);
 raf = requestAnimationFrame(draw);

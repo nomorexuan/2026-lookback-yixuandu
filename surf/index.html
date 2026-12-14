@@ -5,7 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f9f9f9" />
     <title>The Lookback — Surf</title>
+    <meta name="description" content="SURF — 沉浸式翻阅 2026 年度回顾的 18 个项目。" />
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://nomorexuan.github.io/2026-lookback-yixuandu/surf/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://nomorexuan.github.io/2026-lookback-yixuandu/surf/" />
+    <meta property="og:site_name" content="The Lookback" />
+    <meta property="og:title" content="SURF — The Lookback 2026" />
+    <meta property="og:description" content="沉浸式翻阅 2026 年度回顾的 18 个项目。" />
+    <meta property="og:image" content="https://nomorexuan.github.io/2026-lookback-yixuandu/assets/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="stylesheet" href="./styles.css" />
+    <script src="../data/site.js"></script>
     <script>
       // 首次直接打开本页时给 <html> 加 fresh-load 类，触发图片串入场动画；
       // 若是从其他页面经跨文档 View Transition 跳转过来（activationStart > 0），则不重复播放
@@ -35,27 +46,29 @@
       </div>
       <div class="surf-stage" id="surf-stage" aria-label="Interactive surf gallery">
         <div class="surf-track" id="surf-track">
-          <article class="surf-card"><img src="../assets/slide-01.jpg" alt="Gallery artwork 1" /></article>
-          <article class="surf-card"><img src="../assets/slide-02.webp" alt="Gallery artwork 2" /></article>
-          <article class="surf-card"><img src="../assets/slide-03.jpg" alt="Gallery artwork 3" /></article>
-          <article class="surf-card"><img src="../assets/slide-04.jpg" alt="Gallery artwork 4" /></article>
-          <article class="surf-card"><img src="../assets/slide-05.jpg" alt="Gallery artwork 5" /></article>
-          <article class="surf-card"><img src="../assets/slide-06.jpg" alt="Gallery artwork 6" /></article>
-          <article class="surf-card"><img src="../assets/slide-07.jpg" alt="Gallery artwork 7" /></article>
-          <article class="surf-card"><img src="../assets/slide-08.jpg" alt="Gallery artwork 8" /></article>
-          <article class="surf-card"><img src="../assets/slide-09.jpg" alt="Gallery artwork 9" /></article>
-          <article class="surf-card"><img src="../assets/slide-10.jpg" alt="Gallery artwork 10" /></article>
-          <article class="surf-card"><img src="../assets/slide-11.jpg" alt="Gallery artwork 11" /></article>
-          <article class="surf-card"><img src="../assets/slide-12.jpg" alt="Gallery artwork 12" /></article>
-          <article class="surf-card"><img src="../assets/slide-13.jpg" alt="Gallery artwork 13" /></article>
-          <article class="surf-card"><img src="../assets/slide-14.jpg" alt="Gallery artwork 14" /></article>
-          <article class="surf-card"><img src="../assets/slide-15.jpg" alt="Gallery artwork 15" /></article>
-          <article class="surf-card"><img src="../assets/slide-16.jpg" alt="Gallery artwork 16" /></article>
-          <article class="surf-card"><img src="../assets/slide-17.jpg" alt="Gallery artwork 17" /></article>
-          <article class="surf-card"><img src="../assets/slide-18.jpg" alt="Gallery artwork 18" /></article>
+          <!-- BEGIN:CARDS -->
+          <article class="surf-card"><img src="../assets/slide-01.jpg" alt="Gallery artwork 1" width="794" height="1000" /></article>
+          <article class="surf-card"><img src="../assets/slide-02.webp" alt="Gallery artwork 2" width="450" height="600" /></article>
+          <article class="surf-card"><img src="../assets/slide-03.jpg" alt="Gallery artwork 3" width="904" height="763" /></article>
+          <article class="surf-card"><img src="../assets/slide-04.jpg" alt="Gallery artwork 4" width="794" height="1000" /></article>
+          <article class="surf-card"><img src="../assets/slide-05.jpg" alt="Gallery artwork 5" width="904" height="763" /></article>
+          <article class="surf-card"><img src="../assets/slide-06.jpg" alt="Gallery artwork 6" width="563" height="1000" /></article>
+          <article class="surf-card"><img src="../assets/slide-07.jpg" alt="Gallery artwork 7" width="904" height="904" /></article>
+          <article class="surf-card"><img src="../assets/slide-08.jpg" alt="Gallery artwork 8" width="794" height="1000" /></article>
+          <article class="surf-card"><img src="../assets/slide-09.jpg" alt="Gallery artwork 9" width="904" height="763" /></article>
+          <article class="surf-card"><img src="../assets/slide-10.jpg" alt="Gallery artwork 10" width="794" height="1000" /></article>
+          <article class="surf-card"><img src="../assets/slide-11.jpg" alt="Gallery artwork 11" width="563" height="1000" /></article>
+          <article class="surf-card"><img src="../assets/slide-12.jpg" alt="Gallery artwork 12" width="794" height="1000" /></article>
+          <article class="surf-card"><img src="../assets/slide-13.jpg" alt="Gallery artwork 13" width="904" height="763" /></article>
+          <article class="surf-card"><img src="../assets/slide-14.jpg" alt="Gallery artwork 14" width="664" height="1000" /></article>
+          <article class="surf-card"><img src="../assets/slide-15.jpg" alt="Gallery artwork 15" width="904" height="904" /></article>
+          <article class="surf-card"><img src="../assets/slide-16.jpg" alt="Gallery artwork 16" width="563" height="1000" /></article>
+          <article class="surf-card"><img src="../assets/slide-17.jpg" alt="Gallery artwork 17" width="794" height="1000" /></article>
+          <article class="surf-card"><img src="../assets/slide-18.jpg" alt="Gallery artwork 18" width="794" height="1000" /></article>
+<!-- END:CARDS -->
         </div>
       </div>
-      <p class="surf-label" id="surf-label">01 / INSPIRE (MARCH)</p>
+      <p class="surf-label" id="surf-label" aria-live="polite">01 / INSPIRE (MARCH)</p>
     </main>
     <script src="./script.js"></script>
   </body>

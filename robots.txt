@@ -1,0 +1,5 @@
+# The Lookback 2026
+User-agent: *
+Allow: /
+
+Sitemap: https://nomorexuan.github.io/2026-lookback-yixuandu/sitemap.xml

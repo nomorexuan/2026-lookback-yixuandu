@@ -16,13 +16,30 @@ let lastTime = 0;
 let velocity = 0;
 let raf;
 let pressedSlide = null;
+let shownIndex = -1;
+
+/* 几何量全部缓存起来。
+   原来每帧都要读 track.scrollWidth / viewport.clientWidth / 18 个 getBoundingClientRect，
+   这会强制浏览器同步重排一次，是这条画廊掉帧的主因。
+   轨道是定宽的 flex 布局，滑块宽度和每张卡的尺寸都不会变，缓存一次就够。 */
+let maxScroll = 0;
+let viewportCenter = 0;
+let slideRestLeft = [];
+let slideWidths = [];
+
+function measure() {
+  viewportCenter = viewport.clientWidth / 2;
+  maxScroll = Math.max(track.scrollWidth - viewport.clientWidth, 0);
+  slideRestLeft = slides.map((slide) => slide.getBoundingClientRect().left - x);
+  slideWidths = slides.map((slide) => slide.getBoundingClientRect().width);
+}
 
 function limit() {
-  return Math.max(track.scrollWidth - viewport.clientWidth, 0);
+  return maxScroll;
 }
 
 function clamp(value) {
-  return Math.min(Math.max(value, -limit()), 0);
+  return Math.min(Math.max(value, -maxScroll), 0);
 }
 
 function restoreView() {
@@ -37,14 +54,14 @@ function restoreView() {
 }
 
 function updateIndex() {
-  const center = viewport.clientWidth / 2;
   let best = 0;
   let distance = Infinity;
-  slides.forEach((slide, index) => {
-    const rect = slide.getBoundingClientRect();
-    const next = Math.abs(rect.left + rect.width / 2 - center);
+  for (let index = 0; index < slides.length; index += 1) {
+    const next = Math.abs(slideRestLeft[index] + x + slideWidths[index] / 2 - viewportCenter);
     if (next < distance) { distance = next; best = index; }
-  });
+  }
+  if (best === shownIndex) return;          // 序号没变就不动 DOM
+  shownIndex = best;
   currentIndex.textContent = String(best + 1).padStart(2, "0");
 }
 
@@ -113,8 +130,15 @@ viewport.addEventListener("wheel", (event) => {
   targetX = clamp(targetX - (Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY) * 1.2);
 }, { passive: false });
 
-addEventListener("resize", () => { targetX = clamp(targetX); x = clamp(x); });
+addEventListener("resize", () => {
+  measure();
+  targetX = clamp(targetX);
+  x = clamp(x);
+});
+measure();
 if (restoreRequested) {
-  addEventListener("load", () => requestAnimationFrame(restoreView), { once: true });
+  addEventListener("load", () => { measure(); requestAnimationFrame(restoreView); }, { once: true });
+} else {
+  addEventListener("load", measure, { once: true });
 }
 raf = requestAnimationFrame(frame);
