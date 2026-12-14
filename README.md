@@ -18,6 +18,31 @@ python3 tools/build_data.py
 
 然后刷新浏览器就生效。
 
+### 更省事的做法：写一张「上传单」交给 AI
+
+不想手改代码的话，用**上传单**流程 —— 复制 `docs/项目上传模版.md`，填上你要改的
+字段，AI 拿到就能直接应用：
+
+```bash
+# 1. 复制模版到 docs/uploads/，改名成 19-nike.md，把要改的字段填进 JSON 块
+# 2. 先预演，看清楚要改什么
+python3 tools/apply_upload.py docs/uploads/19-nike.md --dry-run
+# 3. 确认没问题再应用（自动同步页面 + 自动自检）
+python3 tools/apply_upload.py docs/uploads/19-nike.md
+```
+
+上传单是**增量更新**：JSON 里没写到的字段一律保持原值，所以「只改个标题」这种
+需求只写一个字段就行，不用抄 20 个。
+
+- `srcFile` 填图片的本地绝对路径 → AI 会把图拷进 `assets/`、量好宽高、补上比例
+- 新项目只要 `id` 没用过就会自动建条目，`slug` 留空按编号生成
+- 改完必须跑保真校验，**视觉回归必须是 0**
+
+填好的例子：`docs/uploads/示例-07-喜茶联名.md`。
+这套流程同时封装成了一个 AI skill：`skills/lookback-project-upload/SKILL.md`（仓库里是唯一源，
+`python3 tools/sync_skill.py` 会同步到平台的 skill 目录）。
+直接说「上传一个新项目」「把第 7 个项目标题改成 X」就会自动走它。
+
 ### 站点信息（`site` 段）
 
 ```js
@@ -76,6 +101,10 @@ site: {
 `items` 数组里加一条或删一条，然后跑 `python3 tools/build_data.py`。
 三个页面会同步跟着变（卡片总数、archive 的 `01 / 18` 计数、`?item=N` 编号）。
 
+**项目总数是脚本同步的**：页面上的 `01 / 18`、meta description 里的「18 个项目」、
+`site.intro` 里的「18 个项目」，`build_data.py` 会跟着数据一起改。
+不用手改这些数字 —— 手改会和数据对不上。
+
 ---
 
 ## 二、本地预览
@@ -97,6 +126,9 @@ timeline/               TIMELINE —— 横向画廊
 archive/                ARCHIVE —— 单个项目大图
 articles/               占位：将来放文章页（目前只有一个跳转壳）
 data/site.js            ★ 内容数据 —— 你要填的东西在这里
+docs/
+  项目上传模版.md        ★ 上传单模版（填好交给 AI 就行）
+  uploads/               每次改动的上传单留档
 tools/                  维护脚本（见下）
 assets/
   slide-01.jpg … 18     项目图
@@ -118,6 +150,7 @@ robots.txt / sitemap.xml
 
 | 脚本 | 作用 |
 | --- | --- |
+| `python3 tools/apply_upload.py <上传单>` | 应用一张上传单：改字段 / 换图 / 同步 / 自检（`--dry-run` 预演） |
 | `python3 tools/build_data.py` | 把 `data/site.js` 同步到 timeline / surf 的卡片列表 |
 | `python3 tools/build_data.py --check` | 只检查有没有过期，不改文件 |
 | `python3 tools/verify_build.py` | **交付前必跑**：数据完整性、图片存在性、宽高标注、生成结果是否同步、站内链接 |
@@ -134,7 +167,8 @@ robots.txt / sitemap.xml
 > **改完之后必须跑保真校验，必须 0 差异。**
 
 `tools/verify_fidelity.py` 的做法：同时起一个「基线版」和一个「当前版」，
-对每个页面逐元素比对
+对每个页面逐元素比对（元素按 **DOM 路径**对齐，不是按下标 ——
+所以往轨道里插一张新卡片不会让后面所有元素错位）
 
 - 每个元素的 `x / y / w / h`（容差 0.6px）
 - 每个元素的关键计算样式（字号 / 字重 / 字族 / 颜色 / 背景 / 字距 / 行高 /
@@ -144,6 +178,15 @@ robots.txt / sitemap.xml
 - 关键文本（当前序号、阶段标签、document.title）
 
 而且会**滚一格之后再比一次**，确认交互后的状态也一致。
+
+结果分两类：
+
+| 类别 | 含义 | 上传项目时 |
+| --- | --- | --- |
+| **视觉回归**（结构 / 几何 / 样式） | 版式真的被改坏了 | **必须全为 0** |
+| **内容变更**（文字 / title / 图片字节 / 新增或删除的元素） | 你改的那些内容 | 属预期，正常报 |
+
+加 `--allow-content` 就只把「视觉回归」当失败（上传项目时用这个）。
 
 ```bash
 # 1. 拿一份原始版本做基线
@@ -195,4 +238,14 @@ GitHub Pages 从 `main` 分支根目录发布。
 - 新增 `favicon.svg`、`og.jpg`、`robots.txt`、`sitemap.xml`
 - surf 的当前项目标签加了 `aria-live`，读屏软件会播报
 
-**以上全部经 `tools/verify_fidelity.py` 验证，9 个页面 / 桌面 + 移动端，0 差异。**
+**上传流程**
+
+- 新增 `docs/项目上传模版.md`：一张上传单 = 一个文件，既是人填的表单也是脚本读的输入
+- 新增 `tools/apply_upload.py`：应用上传单（增量更新 / 换图 / 量宽高 / 推比例 /
+  同步 / 自检一条龙），支持 `--dry-run` 预演
+- `build_data.py` 现在会自动把**项目总数**同步到页面计数器、meta description 和
+  `site.intro`（加一个项目，`01 / 18` 自动变 `01 / 19`）
+- `verify_fidelity.py` 改成按 **DOM 路径**对齐元素：插入新卡片不会让后面所有元素
+  错位，新增/删除的元素单独归到「内容变更」，不再是一片假警报
+
+**以上全部经 `tools/verify_fidelity.py` 验证，9 个页面 / 桌面 + 移动端，视觉回归 0。**

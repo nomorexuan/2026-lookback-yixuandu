@@ -31,10 +31,38 @@ python3 tools/verify_fidelity.py http://127.0.0.1:4180 http://127.0.0.1:4181
 python3 tools/shoot.py
 ```
 
+## 改内容的标准流程（推荐：上传单）
+
+上面是手改数据源。**实际跟用户沟通时走上传单** —— 用户只会说「改哪些字、
+换哪张图」，把这句话翻译成一张 `docs/uploads/<id>-<slug>.md` 上传单
+（里面的 JSON 块只写要改的字段），再：
+
+```bash
+# 预演：先把摘要给用户看，确认没写错项目编号、没写错字段
+python3 tools/apply_upload.py docs/uploads/19-nike.md --dry-run
+# 应用：按 id 定位 → 写字段 → 换图（拷进 assets/、量宽高、推比例）
+#        → 写回 data/site.js → 跑 build_data.py → 跑 verify_build.py
+python3 tools/apply_upload.py docs/uploads/19-nike.md
+```
+
+上传单是**增量更新**：JSON 里没出现的字段保持原值，`""` 表示清空。
+
+这套流程封装成了 AI skill `lookback-project-upload`，源文件在仓库里：
+`skills/lookback-project-upload/SKILL.md`。平台同步目录（`/workspace/.skills/`）
+是产物 —— 改完源文件跑 `python3 tools/sync_skill.py` 同步过去。
+用户说「上传一个新项目」「把第 7 个项目标题改成 X」「用这张图替换第三张」时应当加载它，
+别自己另发明一套。
+
+硬约束不变：**不要替用户编他没说的字段**（角色 / 客户 / 成果等），留空比编一个好。
+
 ## 保真校验是怎么做的
 
 `tools/verify_fidelity.py` 同时起两个 http server（基线版 / 当前版），
-Playwright 里逐元素比对：
+Playwright 里逐元素比对。**元素按 DOM 路径对齐**（body>main>section>div#track>article:nth-of-type(3)），
+不是按下标 —— 往轨道里插一张新卡片不会让后面所有元素错位，新增的元素会如实报成
+「新增元素」而不是一片假警报。
+
+比对项：
 
 - 每个元素的 `x / y / w / h`（容差 0.6px）
 - 每个元素的关键计算样式（字号 / 字重 / 字族 / 颜色 / 背景 / 字距 / 行高 /
@@ -43,6 +71,13 @@ Playwright 里逐元素比对：
 - 关键文本（当前序号、阶段标签、document.title）
 - **滚一格之后再比一次**，确认交互后状态也一致
 - **所有图片拉下来比 md5**，确认素材字节级一致
+
+结果分两类：
+
+- **视觉回归**（结构 / 几何 / 样式）—— 版式被改坏了，上传项目时**必须全为 0**
+- **内容变更**（文字 / title / 图片字节 / 新增或删除的元素）—— 上传项目时属预期
+
+`--allow-content` 让「只把视觉回归当失败」。默认严格模式：任何差异都算失败。
 
 准备基线：
 
@@ -67,9 +102,21 @@ python3 -m http.server 4181 --directory . &
 4. **重编码 JPEG 会丢 EXIF 方向标记**，浏览器显示的宽高比会变。
 5. **CSS 追加规则要留意媒体查询顺序** —— 后追加的基础规则会覆盖先前的 `@media` 覆盖。
 6. **GitHub Pages 项目站在子路径下**，不能用 `/assets/...` 这种根绝对路径。
-7. **`GITHUB_TOKEN` 对这个仓库没有写权限**（只授权了 `yixuan-du-portfolio`），
-   往这个仓库 push 会 403。要推得先在 GitHub → Settings → Developer settings →
-   Fine-grained tokens 里把这个仓库加进 Repository access。
+7. **`GITHUB_TOKEN` 曾经只授权了 `yixuan-du-portfolio`**，往这个仓库 push 会
+   403「Resource not accessible by personal access token」。用户已在 GitHub →
+   Settings → Developer settings → Fine-grained tokens 里放开本仓库。
+   判断 token 有没有写权限别看 `GET /repos/...` 返回的 `permissions.push`
+   （那是用户权限，不是 token 权限），要用 `POST /repos/{owner}/{repo}/git/blobs`。
+
+8. **加 / 减项目后，「18」这个数字是脚本同步的** —— timeline 的 `01 / 18`、
+   archive 的计数、4 处 meta description、`site.intro`，都由 `build_data.py` 改。
+   **别手改**，手改就和数据对不上了。
+9. **新项目如果没有图，`data/site.js` 里就不要有 width / height**。
+   `write_items()` 以前会直接 KeyError 崩掉（DEFAULTS 里缺这两个字段）。
+   现在改成「没值就不写这两行」，由 `verify_build.py` 去报「缺字段」。
+10. **surf 的 3D 卡片 transform 是逐帧算的** —— 两次快照差零点几像素是帧相位不同，
+    不是回归。校验器对 matrix3d 按「平移 0.6px / 缩放旋转 0.01」的容差比。
+    别把这个容差调成 0，也别用肉眼判断。
 
 ## 素材版权
 
