@@ -33,19 +33,21 @@ python3 tools/shoot.py
 
 ## 改内容的标准流程（推荐：上传单）
 
-上面是手改数据源。**实际跟用户沟通时走上传单** —— 用户只会说「改哪些字、
-换哪张图」，把这句话翻译成一张 `docs/uploads/<id>-<slug>.md` 上传单
-（里面的 JSON 块只写要改的字段），再：
+上面是手改数据源。**实际跟用户沟通时走上传单** —— 用户会给你一张 **Word 上传单**
+（`docs/项目上传模版.docx` 填的，落在 `docs/uploads/<id>-<slug>.docx`），
+或者直接跟你说要改哪些字和图片。把它翻译成上传单再：
 
 ```bash
 # 预演：先把摘要给用户看，确认没写错项目编号、没写错字段
-python3 tools/apply_upload.py docs/uploads/19-nike.md --dry-run
+python3 tools/apply_upload.py docs/uploads/19-nike.docx --dry-run
 # 应用：按 id 定位 → 写字段 → 换图（拷进 assets/、量宽高、推比例）
 #        → 写回 data/site.js → 跑 build_data.py → 跑 verify_build.py
-python3 tools/apply_upload.py docs/uploads/19-nike.md
+python3 tools/apply_upload.py docs/uploads/19-nike.docx
 ```
 
-上传单是**增量更新**：JSON 里没出现的字段保持原值，`""` 表示清空。
+上传单是**增量更新**：第二列留空的字段保持原值，写 `-` 表示清空。
+脚本吃 `docx` / `md` / `json` 三种格式 —— **给人填的是 Word**，
+`md` / `json` 是 AI 内部转格式用的。
 
 这套流程封装成了 AI skill `lookback-project-upload`，源文件在仓库里：
 `skills/lookback-project-upload/SKILL.md`。平台同步目录（`/workspace/.skills/`）

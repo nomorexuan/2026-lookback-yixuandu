@@ -32,6 +32,9 @@ LIST_FIELDS = ["deliverables", "tags", "body"]
 
 
 def read_sheet(path):
+    """读一张上传单。Word(.docx) / markdown / json 都支持。"""
+    if path.lower().endswith(".docx"):
+        return read_docx_sheet(path)
     raw = open(path, encoding="utf-8").read()
     if path.endswith(".json"):
         return json.loads(raw)
@@ -43,12 +46,47 @@ def read_sheet(path):
     return json.loads(blocks[0])
 
 
-def as_list(value):
+def read_docx_sheet(path):
+    """读 Word 上传单：第一张表格，第 1 列字段名、第 2 列填的值。
+
+    留空 = 这个字段不动；写 - = 清空这个字段。
+    """
+    try:
+        from docx import Document
+    except ImportError:
+        sys.exit("读 Word 上传单需要 python-docx：pip install python-docx")
+
+    doc = Document(path)
+    if not doc.tables:
+        sys.exit("这个 Word 文件里没有表格 —— 用「项目上传模版.docx」那份")
+
+    sheet = {}
+    for row in doc.tables[0].rows[1:]:
+        cells = [c.text.strip() for c in row.cells]
+        if len(cells) < 2:
+            continue
+        name = cells[0].strip()
+        if not name or name in ("字段", "field", "Field"):
+            continue
+        if name not in FIELDS:
+            continue
+        value = cells[1].strip()
+        if not value:
+            continue              # 留空 = 不改
+        sheet[name] = value
+    if not sheet:
+        sys.exit("Word 上传单里没读到任何字段（是不是没填第二列？）")
+    if "id" not in sheet:
+        sys.exit("Word 上传单里必须填 id（要改/加哪个项目）")
+    return sheet
+
+
+def as_list(value, sep=","):
     if value is None:
         return []
     if isinstance(value, list):
         return value
-    return [v.strip() for v in str(value).split(",") if v.strip()]
+    return [v.strip() for v in str(value).split(sep) if v.strip()]
 
 
 def guess_slug(title, fallback):
@@ -140,9 +178,11 @@ def apply(sheet, dry_run=False):
     changes = []
     notes = []
 
-    target_id = sheet.get("id")
+    target_id = str(sheet.get("id") or "").strip()
     if not target_id:
         sys.exit("上传单必须写 id（要改/加哪个项目）")
+    if target_id.isdigit():
+        target_id = target_id.zfill(2)      # 写 "7" 也认成 "07"，别误建新条目
 
     index = None
     for i, it in enumerate(items):
@@ -167,7 +207,11 @@ def apply(sheet, dry_run=False):
         if key not in sheet:
             continue
         value = sheet[key]
-        if key in INT_FIELDS:
+        if value == "-":
+            if key in INT_FIELDS:
+                continue                  # 数字没法清空，跳过
+            value = ""                   # 写 - = 清空这个字段
+        elif key in INT_FIELDS:
             value = int(value)
         if item.get(key) != value:
             changes.append("%s: %r -> %r" % (key, item.get(key), value))
@@ -176,7 +220,13 @@ def apply(sheet, dry_run=False):
     for key in LIST_FIELDS:
         if key not in sheet:
             continue
-        value = as_list(sheet[key])
+        raw = sheet[key]
+        if raw == "-":
+            value = []                  # 写 - = 清空这个列表
+        elif key == "body":
+            value = as_list(raw, "\n")  # 正文按换行分段
+        else:
+            value = as_list(raw, ",")
         if item.get(key) != value:
             changes.append("%s: %r -> %r" % (key, item.get(key), value))
             item[key] = value

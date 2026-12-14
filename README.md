@@ -18,28 +18,30 @@ python3 tools/build_data.py
 
 然后刷新浏览器就生效。
 
-### 更省事的做法：写一张「上传单」交给 AI
+### 更省事的做法：填一张 Word 上传单交给 AI
 
-不想手改代码的话，用**上传单**流程 —— 复制 `docs/项目上传模版.md`，填上你要改的
-字段，AI 拿到就能直接应用：
+不想手改代码的话，用**上传单**流程 —— 打开 `docs/项目上传模版.docx`（Word），
+在第二列填上你要改的字段，把文件发给 AI 就行：
 
 ```bash
-# 1. 复制模版到 docs/uploads/，改名成 19-nike.md，把要改的字段填进 JSON 块
-# 2. 先预演，看清楚要改什么
-python3 tools/apply_upload.py docs/uploads/19-nike.md --dry-run
-# 3. 确认没问题再应用（自动同步页面 + 自动自检）
-python3 tools/apply_upload.py docs/uploads/19-nike.md
+# 1. 预演，看清楚要改什么
+python3 tools/apply_upload.py docs/uploads/19-nike.docx --dry-run
+# 2. 确认没问题再应用（自动同步页面 + 自动自检）
+python3 tools/apply_upload.py docs/uploads/19-nike.docx
 ```
 
-上传单是**增量更新**：JSON 里没写到的字段一律保持原值，所以「只改个标题」这种
-需求只写一个字段就行，不用抄 20 个。
+上传单是**增量更新**：第二列留空的字段一律保持原值，所以「只改个标题」这种需求
+只填一格就行，不用抄 20 个。想清空某个字段，那一格写 `-`。
 
 - `srcFile` 填图片的本地绝对路径 → AI 会把图拷进 `assets/`、量好宽高、补上比例
 - 新项目只要 `id` 没用过就会自动建条目，`slug` 留空按编号生成
 - 改完必须跑保真校验，**视觉回归必须是 0**
 
-填好的例子：`docs/uploads/示例-07-喜茶联名.md`。
-这套流程同时封装成了一个 AI skill：`skills/lookback-project-upload/SKILL.md`（仓库里是唯一源，
+填好的例子：`docs/uploads/示例-07-喜茶联名.docx`。
+脚本同时吃 Word（`docx`）、markdown、json 三种格式 —— Word 是给你填的，
+后两种是 AI 内部转格式用的。
+
+这套流程封装成了一个 AI skill：`skills/lookback-project-upload/SKILL.md`（仓库里是唯一源，
 `python3 tools/sync_skill.py` 会同步到平台的 skill 目录）。
 直接说「上传一个新项目」「把第 7 个项目标题改成 X」就会自动走它。
 
@@ -127,7 +129,7 @@ archive/                ARCHIVE —— 单个项目大图
 articles/               占位：将来放文章页（目前只有一个跳转壳）
 data/site.js            ★ 内容数据 —— 你要填的东西在这里
 docs/
-  项目上传模版.md        ★ 上传单模版（填好交给 AI 就行）
+  项目上传模版.docx      ★ 上传单模版（Word，填好发给 AI）
   uploads/               每次改动的上传单留档
 tools/                  维护脚本（见下）
 assets/
@@ -150,7 +152,8 @@ robots.txt / sitemap.xml
 
 | 脚本 | 作用 |
 | --- | --- |
-| `python3 tools/apply_upload.py <上传单>` | 应用一张上传单：改字段 / 换图 / 同步 / 自检（`--dry-run` 预演） |
+| `python3 tools/apply_upload.py <上传单>` | 应用一张上传单（Word / md / json 都行）：改字段 / 换图 / 同步 / 自检（`--dry-run` 预演） |
+| `python3 tools/make_upload_template.py` | 重新生成 Word 上传单模版和填好的样例 |
 | `python3 tools/build_data.py` | 把 `data/site.js` 同步到 timeline / surf 的卡片列表 |
 | `python3 tools/build_data.py --check` | 只检查有没有过期，不改文件 |
 | `python3 tools/verify_build.py` | **交付前必跑**：数据完整性、图片存在性、宽高标注、生成结果是否同步、站内链接 |

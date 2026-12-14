@@ -24,7 +24,7 @@ description: |
 所有命令都在**仓库根目录**执行（`git rev-parse --show-toplevel` 确认）。
 仓库里已经写好了配套脚本和文档，**别手改数据源**：
 
-- `docs/项目上传模版.md` —— 上传单字段说明 + 模版
+- `docs/项目上传模版.docx` —— 上传单模版（**Word，给用户填的**）
 - `tools/apply_upload.py` —— 应用上传单（换图 / 宽高 / 比例 / 同步 / 自检）
 - `tools/verify_fidelity.py` —— 视觉回归校验
 
@@ -43,22 +43,22 @@ description: |
 1. **读现状。** `cat data/site.js`，找到目标项目的现有字段。
    原因：上传单是增量更新，读了才知道哪些字段该保留、哪些该覆盖。
 
-2. **写上传单。** 在 `docs/uploads/<id>-<slug>.md` 写一个 markdown 文件，
-   里面放一个 ```json``` 代码块，**只写要改的字段**。
-   模版和字段说明见 `docs/项目上传模版.md`。
-   原因：`apply_upload.py` 按"上传单里出现过的字段"来更新，没写就保持原值，
-   这样用户说一句"改个标题"不需要抄 20 个字段。
+2. **上传单。** 用户给的是一张 **Word 上传单**（`docs/项目上传模版.docx` 填的，
+   第二列写了要改什么；留空 = 不改，写 `-` = 清空）。
+   把用户那张表复制成 `docs/uploads/<id>-<slug>.docx` 存进仓库（这次改动的凭据），
+   缺的字段用 python-docx 补上 —— **别另造格式，也别手改 `data/site.js`**。
+   `apply_upload.py` 直接吃 docx（也吃 md / json，那两种是 AI 内部转格式用的）。
 
 3. **预演。**
    ```
-   python3 tools/apply_upload.py docs/uploads/<文件>.md --dry-run
+   python3 tools/apply_upload.py docs/uploads/<文件>.docx --dry-run
    ```
    把改动摘要给用户看，确认没写错项目、没写错字段，再往下走。
    原因：写错项目编号会静默改到别的条目上，先看一眼最省事。
 
 4. **应用。**
    ```
-   python3 tools/apply_upload.py docs/uploads/<文件>.md
+   python3 tools/apply_upload.py docs/uploads/<文件>.docx
    ```
    这一步会自动：按 id 定位 → 应用字段 → 换图（拷进 `assets/`、量宽高、推比例）
    → 写回 `data/site.js` → 跑 `tools/build_data.py` 同步页面卡片列表
@@ -129,7 +129,7 @@ description: |
 
 交付给用户的东西：
 
-- 一条 `docs/uploads/<id>-<slug>.md` 上传单（留在仓库里，是这次改动的凭据）
+- 一条 `docs/uploads/<id>-<slug>.docx` 上传单（留在仓库里，是这次改动的凭据）
 - 改动摘要：哪些字段从什么变成什么
 - 视觉校验结论：视觉回归 0 处
 - 一张受影响页面的截图
@@ -152,13 +152,12 @@ description: |
 
 **做法**：
 1. 读 `data/site.js` 确认 07 现在是 "Inspire / February"，图片是 `assets/slide-07.jpg`
-2. 写 `docs/uploads/07-heytea.md`，JSON 里只放：`id`、`srcFile`、`alt`、`phase`、`month`、`title`、`role`、`client`、`tags`
+2. 把用户那张 Word 表存成 `docs/uploads/07-heytea.docx`（只填 id、srcFile、alt、phase、
+   month、title、role、client、tags 这几格，其余留空）
 3. `--dry-run` 给用户看摘要 → 用户确认 → 应用 → 保真校验（视觉回归 0）→ 截图 → 提交推送
 
 **输入**：用户说「项目 12 的成果那栏改成"上线首月售罄"」
 
-**做法**：上传单只写一个字段：
-```json
-{ "id": "12", "outcome": "上线首月售罄" }
-```
+**做法**：上传单只填一格 —— `outcome` 写「上线首月售罄」，其余全留空。
+（内部转成 json 就是 `{ "id": "12", "outcome": "上线首月售罄" }`）
 其余字段不动，页面上的文字只有这一处变化。
