@@ -120,6 +120,20 @@ python3 -m http.server 4181 --directory . &
     不是回归。校验器对 matrix3d 按「平移 0.6px / 缩放旋转 0.01」的容差比。
     别把这个容差调成 0，也别用肉眼判断。
 
+11. **Word 上传单的 `srcFile` 曾经读不到**（2026-12-15 修）。`read_docx_sheet()` 只认
+    `FIELDS`，而 `srcFile` 不在里面，所以用 Word 换图 / 加图一直是**静默失效**
+    （json / md 路径没这问题）。现在读的是 `SHEET_FIELDS = FIELDS ∪ {srcFile, detailFile}`。
+    **`FIELDS` 本身不能加这两个** —— `write_items()` 按 `FIELDS` 写回数据，
+    加进去会把本地路径写进 `data/site.js`。
+12. **`detailSrc` 是可选字段**（内部页长图）。只在有值的项目上写出；
+    archive 页由 `script.js` 在封面说明下面插入 `figure.archive__detail`，
+    完整显示不裁切。数据里没有 `detailSrc` 的项目，archive 页一个字节都不变。
+13. **3:4 卡片（`ratio: "3x4"`）必须和别的卡一样高**。`.slide img` 是固定高度 +
+    `object-fit:cover`，3:4 的图放进去上下会被切掉约 16%；要原生比例就用 `3x4`。
+    但**不能「定宽 + 高度自适应」** —— 卡片一高，`.gallery__viewport` 的 y / h 就变，
+    保真校验会报几何回归（实测 4 处，桌面 + 手机各 2）。
+    所以 `.slide--3x4 img` 是「固定高度 + `aspect-ratio` 定宽」。
+
 ## 素材版权
 
 `assets/slide-*.jpg|webp` 现在是**占位图**（来自参考站的公开图集），

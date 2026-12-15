@@ -63,7 +63,7 @@ def guess_ratio(w, h):
 # 脚本才能按字段逐行替换而不破坏文件其它部分。
 FIELDS = ["id", "slug", "src", "alt", "width", "height", "phase", "month", "year", "ratio",
           "title", "titleEn", "role", "client", "deliverables", "summary", "body", "outcome",
-          "tags", "link"]
+          "tags", "link", "detailSrc"]
 
 # 新项目的缺省值。width / height 不在这里 —— 没有图就干脆不写这两行，
 # 由 verify_build.py 去报「缺字段」，而不是在这里编一个假尺寸。

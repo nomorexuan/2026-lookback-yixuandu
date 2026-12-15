@@ -29,7 +29,7 @@ window.LOOKBACK = {
     range: "2025 — 2026",
     brand: "BetterOff",
     author: "Yixuan Du",
-    intro: "18 个项目，一整年。",
+    intro: "19 个项目，一整年。",
     footer: "© 2026 Yixuan Du — Rights reserved."
   },
 
@@ -429,6 +429,29 @@ window.LOOKBACK = {
       outcome: "",
       tags: [],
       link: "",
+    },
+    {
+      id: "19",
+      slug: "project-19",
+      src: "assets/slide-19.jpg",
+      alt: "九号周边商城双十二专题封面：红色购物车里装着骑行手套、单肩包、保温杯和羽绒马甲，标题「双十二选购攻略 骑行必备品｜周边商城双十二长图」",
+      width: 1080,
+      height: 1440,
+      phase: "Inspire",
+      month: "December",
+      year: "2026",
+      ratio: "3x4",
+      title: "双十二骑行必备品选购攻略",
+      titleEn: "",
+      role: "",
+      client: "九号周边商城",
+      deliverables: ["公众号长图", "公众号封面", "9:16 竖版"],
+      summary: "双十二购物节点推出的骑行必备品专题，用公众号长图与封面带动九号周边商城冬季单品动销。",
+      body: [],
+      outcome: "",
+      tags: [],
+      link: "",
+      detailSrc: "assets/detail-19.jpg",
     },
   ]
 };

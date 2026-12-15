@@ -22,3 +22,8 @@ a { color:inherit; }
 @media (prefers-reduced-motion:reduce) {
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*) { animation-duration:.01ms !important; }
 }
+/* ===== 新增：内部页长图（接在封面说明下面，完整显示不裁切）=====
+   只在数据里有 detailSrc 时才由 script.js 插入，现有项目不受影响。 */
+.archive__detail { width:78%; margin:0 auto; }
+.archive__detail img { display:block; width:100%; height:auto; }
+@media (max-width:760px) { .archive__detail { width:calc(100% - 32px); } }

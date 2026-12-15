@@ -41,3 +41,11 @@ button,a { color:inherit; }
 @media (prefers-reduced-motion:reduce) {
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*) { animation-duration:.01ms !important; }
 }
+/* ===== 新增：3:4 比例卡（图片不裁切）=====
+   只给 ratio 写成 "3x4" 的项目用；现有 portrait / landscape / tall / square 一律不受影响。
+   .slide img 默认是固定高度 + object-fit:cover，3:4 的图放进去上下会被切掉约 16%。
+   高度必须和别的卡一样 —— 卡片一高，轨道容器 gallery__viewport 的 y/h 就变，保真校验会报几何回归。
+   所以这里固定高度、让宽度按 3:4 收窄。 */
+.slide--3x4 { width:auto; }
+.slide--3x4 img { width:auto; height:clamp(260px,36vh,465px); aspect-ratio:3/4; }
+@media (max-width:700px) { .slide--3x4 { width:auto; } .slide--3x4 img { width:auto; height:46vh; aspect-ratio:3/4; } }

@@ -30,6 +30,18 @@ const observer = new IntersectionObserver((entries) => {
 }, { threshold: 0.15 });
 observer.observe(image);
 
+// 内部页长图：数据里有 detailSrc 就接在封面说明下面，完整显示、不裁切
+if (entry.detailSrc) {
+  const detail = document.createElement("figure");
+  detail.className = "archive__detail";
+  const detailImage = document.createElement("img");
+  detailImage.src = `../${entry.detailSrc}`;
+  detailImage.alt = entry.alt || `Archive item ${number}`;
+  detailImage.loading = "lazy";
+  detail.appendChild(detailImage);
+  document.querySelector(".archive__caption").after(detail);
+}
+
 document.querySelector("#back-link")?.addEventListener("click", (event) => {
   const previousRoute = sessionStorage.getItem("tlb-previous-route");
   if (!previousRoute) return;

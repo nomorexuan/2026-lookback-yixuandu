@@ -25,8 +25,12 @@ DATA = os.path.join(ROOT, "data", "site.js")
 ASSETS = os.path.join(ROOT, "assets")
 IMG_EXT = (".jpg", ".jpeg", ".png", ".webp")
 
+# 上传单里允许出现的字段：data/site.js 的字段 + 两个本地图片路径（不写进数据）。
+# FIELDS 里故意不加 srcFile / detailFile —— write_items() 按 FIELDS 写回数据，多加会把它写进 site.js。
+SHEET_FIELDS = set(FIELDS) | {"srcFile", "detailFile"}
+
 TEXT_FIELDS = ["slug", "src", "alt", "phase", "month", "year", "ratio",
-               "title", "titleEn", "role", "client", "summary", "outcome", "link"]
+               "title", "titleEn", "role", "client", "summary", "outcome", "link", "detailSrc"]
 INT_FIELDS = ["width", "height"]
 LIST_FIELDS = ["deliverables", "tags", "body"]
 
@@ -68,7 +72,7 @@ def read_docx_sheet(path):
         name = cells[0].strip()
         if not name or name in ("字段", "field", "Field"):
             continue
-        if name not in FIELDS:
+        if name not in SHEET_FIELDS:
             continue
         value = cells[1].strip()
         if not value:
@@ -172,6 +176,44 @@ def stage_image(sheet, item, dry_run):
     return fields, notes
 
 
+def stage_detail_image(sheet, item, dry_run):
+    """内部页长图：拷进 assets/，返回 detailSrc 字段。
+
+    只在上传单写了 detailFile 时才动；写 detailSrc 可以指定文件名，
+    不写就按编号生成 detail-<id>.<ext>。
+    """
+    source = sheet.get("detailFile")
+    if not source:
+        return {}, []
+
+    source = os.path.abspath(os.path.expanduser(source))
+    if not os.path.exists(source):
+        sys.exit("找不到内部页长图：%s" % source)
+
+    ext = os.path.splitext(source)[1].lower()
+    if ext not in IMG_EXT:
+        sys.exit("不支持的图片格式：%s（支持 %s）" % (ext, " ".join(IMG_EXT)))
+
+    target_name = os.path.basename(sheet.get("detailSrc") or "")
+    if not target_name:
+        target_name = "detail-%s%s" % (item.get("id", "00"), ext)
+    target = os.path.join(ASSETS, target_name)
+
+    notes = []
+    if os.path.exists(target) and os.path.abspath(target) != source:
+        notes.append("覆盖已有素材 %s" % target_name)
+    kb = os.path.getsize(source) // 1024
+    if kb > 400:
+        notes.append("⚠ 内部页长图 %dKB，偏大；长图本来就会大一些，自己判断要不要压" % kb)
+
+    if not dry_run:
+        os.makedirs(ASSETS, exist_ok=True)
+        if os.path.abspath(source) != os.path.abspath(target):
+            import shutil
+            shutil.copy2(source, target)
+    return {"detailSrc": "assets/" + target_name}, notes
+
+
 def apply(sheet, dry_run=False):
     data = load_data()
     items = data.get("items", [])
@@ -203,6 +245,10 @@ def apply(sheet, dry_run=False):
     img_fields, img_notes = stage_image(sheet, item, dry_run)
     notes += img_notes
 
+    det_fields, det_notes = stage_detail_image(sheet, item, dry_run)
+    notes += det_notes
+    img_fields.update(det_fields)
+
     for key in TEXT_FIELDS + INT_FIELDS:
         if key not in sheet:
             continue
@@ -232,7 +278,7 @@ def apply(sheet, dry_run=False):
             item[key] = value
 
     for key, value in img_fields.items():
-        if key in ("width", "height", "ratio") and key in sheet:
+        if key in ("width", "height", "ratio", "detailSrc") and key in sheet:
             continue          # 上传单里显式写了就以上传单为准
         if item.get(key) != value:
             changes.append("%s: %r -> %r  (随图自动)" % (key, item.get(key), value))
